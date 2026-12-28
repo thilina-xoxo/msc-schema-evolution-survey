@@ -1,112 +1,66 @@
 import RadioGroup from './RadioGroup'
 
-const consentOptions = [
-  'Yes, I agree to participate',
-  'No, I do not agree',
-]
-
 const technicalInvolvementOptions = ['Yes', 'No']
-
-const microserviceExperienceOptions = [
-  'Yes, professionally',
-  'Yes, academically',
-  'Yes, both professionally and academically',
-  'I have basic awareness only',
-  'No experience',
-]
 
 function ConsentSection({ formData, errors, onChange, onNext }) {
   return (
     <section>
       <div className="survey-introduction">
-        <h2>Survey Introduction</h2>
-        <p>Thank you for considering participation in this MSc research survey.</p>
         <p>
-          This survey is conducted as part of an MSc in Computer Science,
-          specialized in Software Architecture, in the Department of Computer
-          Science and Engineering, Faculty of Engineering, University of
-          Moratuwa.
+          Thank you for taking the time to participate in this survey, which is
+          being conducted as part of my MSc research in Computer Science.
         </p>
+        <h3>Research Overview</h3>
         <p>
-          The study explores how schema evolution affects developer productivity,
-          engineering effort, cognitive load, coordination, tooling practices,
-          and delivery planning in microservice-based systems. The survey
-          focuses on two persistence strategies: Polyglot Persistence and
-          Multi-Model Persistence.
+          This study explores <strong>schema evolution within microservice
+          architectures</strong>, specifically focusing on the comparative
+          impact of <strong>Polyglot Persistence</strong> and{' '}
+          <strong>Multi-Model Persistence</strong>. It aims to evaluate
+          real-world practitioner experiences against existing academic
+          literature by examining:
         </p>
-        <p>The research aims to understand:</p>
-        <ul className="reading-list">
+        <ul>
+          <li>Engineering effort and cognitive load</li>
+          <li>Architectural risk and cross-team coordination</li>
+          <li>Tooling practices and delivery planning</li>
+          <li>Overall developer productivity</li>
+        </ul>
+        <h3>Privacy &amp; Confidentiality</h3>
+        <ul>
           <li>
-            how schema changes in Polyglot and Multi-Model microservice
-            architectures affect engineering effort and cognitive load
+            <strong>Voluntary Participation:</strong> Your involvement is
+            entirely voluntary, and you are free to withdraw at any time.
           </li>
           <li>
-            how practitioners with different experience levels perceive schema
-            evolution complexity
-          </li>
-          <li>
-            which tools, practices, and productivity techniques help reduce
-            schema evolution effort and risk
-          </li>
-          <li>
-            how schema evolution affects planning, estimation, resource
-            allocation, and delivery decisions
+            <strong>Anonymity:</strong> This survey does not collect any
+            Personally Identifiable Information (PII). Please <strong>do not</strong>{' '}
+            enter your name, email, phone number, company/organization name, or
+            any other direct identifiers in your responses.
           </li>
         </ul>
         <p>
-          Your participation is completely voluntary. You may stop at any time
-          before final submission by closing the survey or leaving the page. In
-          that case, your response will not be treated as a completed
-          submission.
-        </p>
-        <p>
-          This survey does not collect personally identifiable information.
-          Please do not enter your name, email address, phone number, company
-          name, organization name, LinkedIn profile, or any other direct
-          identifier in any free-text response.
-        </p>
-        <p>
-          By continuing, you confirm that you understand the purpose of the
-          survey and agree to participate voluntarily.
+          <strong>Consent:</strong> By continuing, you confirm that you
+          understand the purpose of this research project and agree to
+          participate voluntarily.
         </p>
       </div>
 
       <hr className="section-divider" />
 
-      <h2>Section 1 — Consent and Eligibility</h2>
+      <h2>Section 1: Eligibility</h2>
       <p className="section-intro">
-        Please confirm your consent and eligibility before continuing to the
+        Please confirm your technical background before continuing to the
         participant background questions.
       </p>
 
       <RadioGroup
-        label="Q1. Do you agree to participate in this research survey?"
-        name="consent"
-        value={formData.consent}
-        options={consentOptions}
-        required
-        onChange={onChange}
-        error={errors.consent}
-      />
-
-      <RadioGroup
-        label="Q2. Are you currently or previously involved in software development, software architecture, DevOps, database engineering, or related technical work?"
+        label="Q1. Are you currently or previously involved in software development, software architecture, DevOps, database engineering, or related technical work?"
         name="technical_involvement"
         value={formData.technical_involvement}
         options={technicalInvolvementOptions}
         required
         onChange={onChange}
         error={errors.technical_involvement}
-      />
-
-      <RadioGroup
-        label="Q3. Have you worked with or studied microservice architecture?"
-        name="microservice_experience"
-        value={formData.microservice_experience}
-        options={microserviceExperienceOptions}
-        required
-        onChange={onChange}
-        error={errors.microservice_experience}
       />
 
       <div className="button-row end">

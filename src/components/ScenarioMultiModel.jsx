@@ -1,154 +1,122 @@
 import ScaleQuestion from './ScaleQuestion'
-import SelectQuestion from './SelectQuestion'
 
-const changeRadiusOptions = [
-  'Very narrow — mainly one service/team',
-  'Narrow — one service plus limited downstream updates',
-  'Moderate — multiple services or downstream consumers',
-  'Broad — multiple teams, APIs/events, and data stores/models',
-  'Very broad — cross-team, cross-data, release, analytics, and operational impact',
-  'Not sure',
+const polyS2BenefitOptions = [
+  'Right database for each data model.',
+  'Mature tooling for schema migrations.',
+  'Separate evolution within CAT and PDT boundaries.',
+  'Flexible modelling across relational, document, and graph data.',
+  'Clear ownership of catalogue and recommendation data.',
+  'No clear benefit from Polyglot Persistence in this scenario.',
 ]
 
-const scenarioOneEffortOptions = [
-  'Very low — less than 0.5 story points',
-  'Low — 0.5 to 1 story point',
-  'Medium — 2 story points',
-  'High — 3 to 5 story points',
-  'Very high — more than 5 story points',
-  'Not sure',
+const polyS2ChallengeOptions = [
+  'Coordinating changes across multiple database technologies.',
+  'Keeping API and event contracts compatible between CAT and PDT.',
+  'Testing consistency across databases, services, and pipelines.',
+  'Managing deployment order and backward compatibility.',
+  'Debugging issues across split data stores and service layers.',
+  'No clear disadvantage from Polyglot Persistence in this scenario.',
 ]
 
-const scenarioTwoEffortOptions = [
-  'Low — 1 to 2 story points',
-  'Medium — 3 to 5 story points',
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — more than 20 story points',
-  'Not sure',
+const multiS2BenefitOptions = [
+  'One platform per team for multiple data models.',
+  'Less custom synchronization between separate database engines.',
+  'Simpler cross-model querying within PDT.',
+  'Lower operational overhead for deployment, monitoring, and backup.',
+  'Easier alignment between graph and document data inside PDT.',
+  'No clear benefit from Multi-Model Persistence in this scenario.',
 ]
 
-const scenarioThreeEffortOptions = [
-  'Medium — 3 to 5 story points',
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — 21 to 40 story points',
-  'Very large initiative — more than 40 story points',
-  'Not sure',
+const multiS2ChallengeOptions = [
+  'Limited mature tooling for multi-model schema evolution.',
+  'Risk of hidden coupling between models inside the same platform.',
+  'Platform-specific query or modelling limitations.',
+  'Keeping CAT and PDT data contracts compatible across event or change-feed integration.',
+  'Testing cross-model changes, ingestion logic, and event feeds.',
+  'No clear disadvantage from Multi-Model Persistence in this scenario.',
 ]
 
-const scenarioFourEffortOptions = [
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — 21 to 40 story points',
-  'Very large initiative — more than 40 story points',
-  'Requires architectural redesign / not feasible as a simple change',
-  'Not sure',
-]
-
-const implementationApproachOptions = [
-  'Synchronous API validation before deletion',
-  'Saga pattern',
-  'Event-driven validation',
-  'Soft delete with asynchronous verification',
-  'Read model / projection for delete eligibility',
-  'Cross-model query within the unified platform',
-  'Central policy service',
-  'Manual operational approval',
-  'I am not sure',
-  'Other',
-]
-
-function SelectWithHelper({
+function LimitedCheckboxGroup({
   label,
   name,
-  value,
+  values = [],
   options,
   required,
   helper,
+  exclusiveOption,
   onChange,
   error,
 }) {
+  function handleChange(option) {
+    if (!values.includes(option) && option === exclusiveOption) {
+      onChange(name, [option])
+      return
+    }
+
+    if (!values.includes(option) && values.length >= 3) {
+      return
+    }
+
+    const nextValues = values.includes(option)
+      ? values.filter((value) => value !== option)
+      : [...values.filter((value) => value !== exclusiveOption), option]
+
+    onChange(name, nextValues)
+  }
+
   return (
-    <div className={`question ${error ? 'has-error' : ''}`}>
-      <label className="question-label" htmlFor={name}>
+    <fieldset className={`question ${error ? 'has-error' : ''}`}>
+      <legend>
         {label}
         {required && <span className="required"> *</span>}
-      </label>
+      </legend>
       {helper && <p className="question-helper">{helper}</p>}
-      <select
-        id={name}
-        name={name}
-        value={value}
-        onChange={(event) => onChange(name, event.target.value)}
-      >
-        <option value="">Select an option</option>
+      <div className="option-list checkbox-grid">
         {options.map((option) => (
-          <option value={option} key={option}>
-            {option}
-          </option>
+          <label className="choice" key={option}>
+            <input
+              type="checkbox"
+              name={name}
+              value={option}
+              checked={values.includes(option)}
+              disabled={
+                !values.includes(option) &&
+                values.length >= 3 &&
+                option !== exclusiveOption
+              }
+              onChange={() => handleChange(option)}
+            />
+            <span>{option}</span>
+          </label>
         ))}
-      </select>
+      </div>
+      {values.length >= 3 && (
+        <p className="question-helper">You can select up to 3 options.</p>
+      )}
       {error && <p className="error-message">{error}</p>}
-    </div>
+    </fieldset>
   )
 }
 
-function OtherTextField({ id, label, value, error, onChange }) {
-  return (
-    <div className={`question nested ${error ? 'has-error' : ''}`}>
-      <label className="question-label" htmlFor={id}>
-        {label}
-        <span className="required"> *</span>
-      </label>
-      <input
-        id={id}
-        name={id}
-        type="text"
-        value={value}
-        onChange={(event) => onChange(id, event.target.value)}
-      />
-      {error && <p className="error-message">{error}</p>}
-    </div>
-  )
-}
-
-function TextareaQuestion({
-  label,
-  name,
-  value,
-  placeholder,
-  onChange,
-}) {
-  return (
-    <div className="question">
-      <label className="question-label" htmlFor={name}>
-        {label}
-        <span className="optional-label">Optional</span>
-      </label>
-      <textarea
-        id={name}
-        name={name}
-        value={value}
-        placeholder={placeholder}
-        rows="4"
-        onChange={(event) => onChange(name, event.target.value)}
-      />
-    </div>
-  )
-}
-
-function ScenarioCard({ title, complexity, complexityClass, children }) {
+function ScenarioCard({ title, complexity, scope, children }) {
   return (
     <article className="scenario-card">
       <div className="scenario-card-header">
         <h3>{title}</h3>
-        <span className={`complexity-badge ${complexityClass}`}>
-          {complexity}
-        </span>
+        {complexity && <span className="complexity-badge">{complexity}</span>}
       </div>
+      {scope && <p className="scenario-scope">{scope}</p>}
       {children}
     </article>
+  )
+}
+
+function WorkStep({ title, children }) {
+  return (
+    <div className="scenario-work-step">
+      <h4>{title}</h4>
+      {children}
+    </div>
   )
 }
 
@@ -159,431 +127,333 @@ function ScenarioMultiModel({
   onBack,
   onNext,
 }) {
-  const storyPointHelper =
-    'Assume 1 story point is approximately equal to 1 working day of engineering effort.'
-
   return (
     <section>
-      <h2>Section 5_2 — Scenario-Based Evaluation: Multi-Model Persistence</h2>
-      <p className="section-intro">
-        This section asks you to evaluate the same four schema evolution
-        scenarios under Architecture B — Multi-Model Persistence.
-      </p>
-      <p className="section-intro">
-        In this architecture, services use a unified operational persistence
-        platform that supports multiple data models, such as document,
-        relational/tabular, key-value, graph, and search-oriented supporting
-        models.
-      </p>
-      <div className="info-box">
-        <p>
-          The architecture diagram is a high-level reference only. In a real
-          microservice system, each team may own multiple services, background
-          jobs, event consumers, APIs, pipelines, or deployment units.
-          Therefore, please do not try to count exact internal components.
-          Instead, answer based on the likely change impact radius and your
-          practical engineering judgement.
-        </p>
-        <p>{storyPointHelper}</p>
-      </div>
-
-      <div className="architecture-reminder diagram-link-card">
-        <div>
-          <h3>Architecture B — Multi-Model Persistence Diagram</h3>
-          <p>
-            Open the diagram if you need a quick reminder of the high-level
-            Multi-Model Persistence architecture before answering the scenarios.
-          </p>
-        </div>
-        <a
-          href="/diagrams/modavista_multimodel_v2_clean.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          View Architecture B — Multi-Model Persistence Diagram
-        </a>
-      </div>
-
       <div className="scenario-list">
         <ScenarioCard
-          title="Scenario 5_2.1 — Customer Profile Attribute Extension"
-          complexity="Low"
-          complexityClass=""
+          title="Scenario 4.2: Regionalized Style Alternatives"
+          complexity="Complexity: High"
+          scope="Scope: Across two domain teams"
         >
           <div className="scenario-description">
+            <h4>Business Requirement</h4>
             <p>
-              The Customer Identity and Trust Team needs to add two optional
-              customer profile fields: <code>preferred_language</code> and{' '}
-              <code>preferred_size_category</code>.
+              ModaVista wants to recommend Style Alternatives on product pages,
+              such as alternative matching items or direct substitutes. However,
+              recommended items should appear only if they are actively approved
+              for sale in the customer’s shopping region.
+            </p>
+            <p>The change involves two domain teams:</p>
+            <p>
+              Catalogue Intelligence Team (CAT): Must track and provide the
+              regional eligibility of products.
             </p>
             <p>
-              Customer profiles are stored using the document model within the
-              unified multi-model persistence platform. These fields may also be
-              exposed through APIs/events and used by downstream
-              personalization, recommendation, customer experience, or analytics
-              flows.
+              Personalization and Discovery Team (PDT): Must map style
+              relationships between products and update the recommendation
+              engine logic to filter out regionally restricted items.
             </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q52. Estimated implementation effort"
-              name="multi_s1_effort"
-              value={formData.multi_s1_effort}
-              options={scenarioOneEffortOptions}
-              required
-              helper={storyPointHelper}
-              onChange={onChange}
-              error={errors.multi_s1_effort}
-            />
-            <SelectQuestion
-              label="Q53. How broad is the likely change impact radius for this scenario?"
-              name="multi_s1_change_radius"
-              value={formData.multi_s1_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.multi_s1_change_radius}
-            />
-            <ScaleQuestion
-              label="Q54. How much mental effort is required to understand the full impact of this change?"
-              name="multi_s1_cognitive_load"
-              value={formData.multi_s1_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.multi_s1_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q55. How high is the risk of bugs or data issues?"
-              name="multi_s1_bug_risk"
-              value={formData.multi_s1_bug_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.multi_s1_bug_risk}
-            />
-            <ScaleQuestion
-              label="Q56. How much coordination overhead is likely required?"
-              name="multi_s1_coordination_overhead"
-              value={formData.multi_s1_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.multi_s1_coordination_overhead}
-            />
-            <TextareaQuestion
-              label="Q57. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="multi_s1_comment"
-              value={formData.multi_s1_comment}
-              onChange={onChange}
-            />
           </div>
         </ScenarioCard>
 
-        <ScenarioCard
-          title="Scenario 5_2.2 — Product Identifier Type Change"
-          complexity="Medium to High"
-          complexityClass="medium-to-high"
-        >
+        <ScenarioCard title="High-Level Polyglot Approach: PostgreSQL, MongoDB, and Neo4j">
           <div className="scenario-description">
             <p>
-              The Catalogue Intelligence Team needs to change{' '}
-              <code>product_id</code> from Integer to UUID string.
+              This approach requires coordination across four separate data
+              stores across the two teams.
             </p>
-            <p>
-              This identifier may be used across catalogue, cart, order,
-              recommendation, search, event messages, and analytical pipelines.
-              In the Multi-Model architecture, this may affect multiple logical
-              models inside the unified persistence platform.
-            </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q58. Estimated implementation effort"
-              name="multi_s2_effort"
-              value={formData.multi_s2_effort}
-              options={scenarioTwoEffortOptions}
-              required
-              helper={storyPointHelper}
-              onChange={onChange}
-              error={errors.multi_s2_effort}
-            />
-            <SelectQuestion
-              label="Q59. How broad is the likely change impact radius for this scenario?"
-              name="multi_s2_change_radius"
-              value={formData.multi_s2_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.multi_s2_change_radius}
-            />
-            <ScaleQuestion
-              label="Q60. How much mental effort is required to understand the full impact of this change?"
-              name="multi_s2_cognitive_load"
-              value={formData.multi_s2_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.multi_s2_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q61. How high is the risk of bugs or data inconsistency?"
-              name="multi_s2_bug_risk"
-              value={formData.multi_s2_bug_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.multi_s2_bug_risk}
-            />
-            <ScaleQuestion
-              label="Q62. How much coordination overhead is likely required?"
-              name="multi_s2_coordination_overhead"
-              value={formData.multi_s2_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.multi_s2_coordination_overhead}
-            />
-            <ScaleQuestion
-              label="Q63. How difficult is it to maintain backward compatibility during this change?"
-              name="multi_s2_backward_compatibility_difficulty"
-              value={formData.multi_s2_backward_compatibility_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.multi_s2_backward_compatibility_difficulty}
-            />
-            <TextareaQuestion
-              label="Q64. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="multi_s2_comment"
-              value={formData.multi_s2_comment}
-              onChange={onChange}
-            />
+            <WorkStep title="1. Database Schema Migrations: Intra-Team">
+              <p>
+                CAT Team: Adds a regional restriction flag, is_recommendable,
+                to PostgreSQL and extends MongoDB enrichment documents with
+                localized style_tags.
+              </p>
+              <p>
+                PDT Team: Updates Neo4j to include a new edge type,
+                STYLE_ALTERNATIVE, between product nodes, and extends MongoDB
+                behaviour documents to track regional preference weights.
+              </p>
+            </WorkStep>
+            <WorkStep title="2. Cross-Team Contract and Code Changes: Business Logic">
+              <p>
+                Collaboration: Both teams agree on a shared data contract, such
+                as an API or Kafka event payload, so PDT can read CAT’s new
+                regional flags.
+              </p>
+              <p>
+                Code Change: PDT developers rewrite the core recommendation
+                engine logic. The code now performs a two-part operation: it
+                fetches style relationships from Neo4j, then cross-references
+                them against the incoming CAT event stream to remove any
+                products marked is_recommendable = false for that region.
+              </p>
+            </WorkStep>
+            <WorkStep title="3. Multi-Database Pipeline Synchronization">
+              <p>
+                Execution: The CAT Team updates its internal
+                PostgreSQL-to-MongoDB sync jobs. At the same time, the PDT Team
+                updates its graph-to-document indexing workers.
+              </p>
+              <p>
+                Outcome: Both teams deploy code updates to their respective
+                internal service layers to ensure data is translated correctly
+                across PostgreSQL, MongoDB, and Neo4j.
+              </p>
+            </WorkStep>
           </div>
         </ScenarioCard>
 
-        <ScenarioCard
-          title="Scenario 5_2.3 — Customer Entity Split for Security and Compliance"
-          complexity="High"
-          complexityClass="high"
-        >
+        <div className="scenario-questions">
+          <ScaleQuestion
+            label="Q22. How complex would this cross-team schema evolution task be to implement?"
+            name="poly_s2_implementation_complexity"
+            value={formData.poly_s2_implementation_complexity}
+            required
+            leftLabel="1 = Very low complexity"
+            rightLabel="5 = Very high complexity"
+            onChange={onChange}
+            error={errors.poly_s2_implementation_complexity}
+          />
+          <ScaleQuestion
+            label="Q23. How much mental effort is required to understand the full impact of this change?"
+            name="poly_s2_cognitive_load"
+            value={formData.poly_s2_cognitive_load}
+            required
+            leftLabel="1 = Very low effort"
+            rightLabel="5 = Very high effort"
+            onChange={onChange}
+            error={errors.poly_s2_cognitive_load}
+          />
+          <ScaleQuestion
+            label="Q24. How high is the risk of bugs or data inconsistency?"
+            name="poly_s2_bug_risk"
+            value={formData.poly_s2_bug_risk}
+            required
+            leftLabel="1 = Very low risk"
+            rightLabel="5 = Very high risk"
+            onChange={onChange}
+            error={errors.poly_s2_bug_risk}
+          />
+          <ScaleQuestion
+            label="Q25. How much coordination overhead is likely required?"
+            name="poly_s2_coordination_overhead"
+            value={formData.poly_s2_coordination_overhead}
+            required
+            leftLabel="1 = Very low coordination"
+            rightLabel="5 = Very high coordination"
+            onChange={onChange}
+            error={errors.poly_s2_coordination_overhead}
+          />
+          <ScaleQuestion
+            label="Q26. How difficult is it to maintain API or event backward compatibility during this change?"
+            name="poly_s2_backward_compatibility_difficulty"
+            value={formData.poly_s2_backward_compatibility_difficulty}
+            required
+            leftLabel="1 = Very easy"
+            rightLabel="5 = Very difficult"
+            onChange={onChange}
+            error={errors.poly_s2_backward_compatibility_difficulty}
+          />
+          <ScaleQuestion
+            label="Q27. How difficult would it be to update and validate the recommendation business logic?"
+            name="poly_s2_business_logic_validation_difficulty"
+            value={formData.poly_s2_business_logic_validation_difficulty}
+            required
+            leftLabel="1 = Very easy"
+            rightLabel="5 = Very difficult"
+            onChange={onChange}
+            error={errors.poly_s2_business_logic_validation_difficulty}
+          />
+          <ScaleQuestion
+            label="Q28. How much operational effort would be required for deployment, synchronization, and monitoring?"
+            name="poly_s2_operational_effort"
+            value={formData.poly_s2_operational_effort}
+            required
+            leftLabel="1 = Very low effort"
+            rightLabel="5 = Very high effort"
+            onChange={onChange}
+            error={errors.poly_s2_operational_effort}
+          />
+          <ScaleQuestion
+            label="Q29. How much could this schema change affect developer productivity during implementation?"
+            name="poly_s2_productivity_impact"
+            value={formData.poly_s2_productivity_impact}
+            required
+            helper="Developer productivity measures iteration speed, automation efficiency, change failure rates, team collaboration, and overall developer experience."
+            leftLabel="1 = No impact"
+            rightLabel="5 = Very high impact"
+            onChange={onChange}
+            error={errors.poly_s2_productivity_impact}
+          />
+          <LimitedCheckboxGroup
+            label="Q30. Given that this scenario is implemented in a Polyglot Persistence architecture, what helps the most?"
+            name="poly_s2_architecture_benefits"
+            values={formData.poly_s2_architecture_benefits}
+            options={polyS2BenefitOptions}
+            required
+            helper="Select 1 to 3 options."
+            exclusiveOption="No clear benefit from Polyglot Persistence in this scenario."
+            onChange={onChange}
+            error={errors.poly_s2_architecture_benefits}
+          />
+          <LimitedCheckboxGroup
+            label="Q31. Given that this scenario is implemented in a Polyglot Persistence architecture, what is most likely to make the change harder?"
+            name="poly_s2_architecture_challenges"
+            values={formData.poly_s2_architecture_challenges}
+            options={polyS2ChallengeOptions}
+            required
+            helper="Select 1 to 3 options."
+            exclusiveOption="No clear disadvantage from Polyglot Persistence in this scenario."
+            onChange={onChange}
+            error={errors.poly_s2_architecture_challenges}
+          />
+        </div>
+
+        <ScenarioCard title="High-Level Multi-Model Approach: Azure Cosmos DB and ArangoDB">
           <div className="scenario-description">
             <p>
-              The Customer Identity and Trust Team needs to split the existing
-              customer profile into two parts: an authentication profile and a
-              public customer profile.
+              This approach streamlines the process by using multi-model
+              database platforms within each team.
             </p>
-            <p>
-              This change is required to improve security, privacy, and
-              compliance separation. In the Multi-Model architecture, this may
-              affect document structure, access-control rules, APIs, events,
-              consumers, data migration, testing, and analytics flows.
-            </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q65. Estimated implementation effort"
-              name="multi_s3_effort"
-              value={formData.multi_s3_effort}
-              options={scenarioThreeEffortOptions}
-              required
-              helper={storyPointHelper}
-              onChange={onChange}
-              error={errors.multi_s3_effort}
-            />
-            <SelectQuestion
-              label="Q66. How broad is the likely change impact radius for this scenario?"
-              name="multi_s3_change_radius"
-              value={formData.multi_s3_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.multi_s3_change_radius}
-            />
-            <ScaleQuestion
-              label="Q67. How much mental effort is required to understand the full impact of this change?"
-              name="multi_s3_cognitive_load"
-              value={formData.multi_s3_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.multi_s3_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q68. How high is the data, privacy, or compliance risk?"
-              name="multi_s3_data_risk"
-              value={formData.multi_s3_data_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.multi_s3_data_risk}
-            />
-            <ScaleQuestion
-              label="Q69. How much coordination overhead is likely required?"
-              name="multi_s3_coordination_overhead"
-              value={formData.multi_s3_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.multi_s3_coordination_overhead}
-            />
-            <ScaleQuestion
-              label="Q70. How difficult is the data migration likely to be?"
-              name="multi_s3_migration_difficulty"
-              value={formData.multi_s3_migration_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.multi_s3_migration_difficulty}
-            />
-            <ScaleQuestion
-              label="Q71. How difficult is testing and validation likely to be?"
-              name="multi_s3_testing_difficulty"
-              value={formData.multi_s3_testing_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.multi_s3_testing_difficulty}
-            />
-            <TextareaQuestion
-              label="Q72. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="multi_s3_comment"
-              value={formData.multi_s3_comment}
-              onChange={onChange}
-            />
+            <WorkStep title="1. Multi-Model Schema Migrations: Intra-Team">
+              <p>
+                CAT Team: Modifies Azure Cosmos DB by adding the regional flag
+                to the relational/tabular model and adding style tags to the
+                document model.
+              </p>
+              <p>
+                PDT Team: Modifies ArangoDB by establishing the
+                STYLE_ALTERNATIVE edge in the graph model and updating customer
+                preference attributes in the document model.
+              </p>
+            </WorkStep>
+            <WorkStep title="2. Cross-Team Contract and Code Changes: Business Logic">
+              <p>
+                Collaboration: The teams align on a single data contract stream
+                from Cosmos DB to PDT’s ArangoDB-based recommendation workflow.
+              </p>
+              <p>
+                Code Change: PDT developers update the recommendation business
+                logic. Because ArangoDB supports both graph and document
+                models, the developer can query style relationships and apply
+                the regional filter within the same database platform.
+              </p>
+            </WorkStep>
+            <WorkStep title="3. Streamlined Event Broadcasting">
+              <p>
+                Execution: The CAT Team sets up a change-feed event from Cosmos
+                DB to broadcast regional eligibility updates. PDT’s ingestion
+                service listens to this feed.
+              </p>
+            </WorkStep>
           </div>
         </ScenarioCard>
 
-        <ScenarioCard
-          title="Scenario 5_2.4 — Cross-Service Delete Rule"
-          complexity="Extreme"
-          complexityClass="extreme"
-        >
-          <div className="scenario-description">
-            <p>
-              The business requires that a customer cannot be permanently
-              deleted if they have pending orders, active shipments, or
-              unresolved returns.
-            </p>
-            <p>
-              This rule may affect Customer Service, Order Service, Fulfilment
-              Service, Returns Service, APIs, events, consistency handling,
-              failure handling, compliance workflows, and possibly cross-model
-              validation within the unified persistence platform.
-            </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q73. Estimated implementation effort"
-              name="multi_s4_effort"
-              value={formData.multi_s4_effort}
-              options={scenarioFourEffortOptions}
-              required
-              helper={storyPointHelper}
-              onChange={onChange}
-              error={errors.multi_s4_effort}
-            />
-            <SelectQuestion
-              label="Q74. How broad is the likely change impact radius for this scenario?"
-              name="multi_s4_change_radius"
-              value={formData.multi_s4_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.multi_s4_change_radius}
-            />
-            <ScaleQuestion
-              label="Q75. How much mental effort is required to understand the full impact of this change?"
-              name="multi_s4_cognitive_load"
-              value={formData.multi_s4_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.multi_s4_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q76. How high is the consistency or compliance risk?"
-              name="multi_s4_consistency_risk"
-              value={formData.multi_s4_consistency_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.multi_s4_consistency_risk}
-            />
-            <ScaleQuestion
-              label="Q77. How much coordination overhead is likely required?"
-              name="multi_s4_coordination_overhead"
-              value={formData.multi_s4_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.multi_s4_coordination_overhead}
-            />
-            <ScaleQuestion
-              label="Q78. How difficult is it to enforce this rule across services?"
-              name="multi_s4_rule_enforcement_difficulty"
-              value={formData.multi_s4_rule_enforcement_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.multi_s4_rule_enforcement_difficulty}
-            />
-            <ScaleQuestion
-              label="Q79. How difficult is failure handling or rollback likely to be?"
-              name="multi_s4_failure_handling_difficulty"
-              value={formData.multi_s4_failure_handling_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.multi_s4_failure_handling_difficulty}
-            />
-            <SelectQuestion
-              label="Q80. Which implementation approach would you most likely consider?"
-              name="multi_s4_preferred_implementation_approach"
-              value={formData.multi_s4_preferred_implementation_approach}
-              options={implementationApproachOptions}
-              required
-              onChange={onChange}
-              error={errors.multi_s4_preferred_implementation_approach}
-            />
-            {formData.multi_s4_preferred_implementation_approach === 'Other' && (
-              <OtherTextField
-                id="multi_s4_preferred_implementation_approach_other"
-                label="Please specify the implementation approach"
-                value={formData.multi_s4_preferred_implementation_approach_other}
-                error={errors.multi_s4_preferred_implementation_approach_other}
-                onChange={onChange}
-              />
-            )}
-            <TextareaQuestion
-              label="Q81. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="multi_s4_comment"
-              value={formData.multi_s4_comment}
-              onChange={onChange}
-            />
-          </div>
-        </ScenarioCard>
+        <div className="scenario-questions">
+          <ScaleQuestion
+            label="Q32. How complex would this cross-team schema evolution task be to implement?"
+            name="multi_s2_implementation_complexity"
+            value={formData.multi_s2_implementation_complexity}
+            required
+            leftLabel="1 = Very low complexity"
+            rightLabel="5 = Very high complexity"
+            onChange={onChange}
+            error={errors.multi_s2_implementation_complexity}
+          />
+          <ScaleQuestion
+            label="Q33. How much mental effort is required to understand the full impact of this change?"
+            name="multi_s2_cognitive_load"
+            value={formData.multi_s2_cognitive_load}
+            required
+            leftLabel="1 = Very low effort"
+            rightLabel="5 = Very high effort"
+            onChange={onChange}
+            error={errors.multi_s2_cognitive_load}
+          />
+          <ScaleQuestion
+            label="Q34. How high is the risk of bugs or data inconsistency?"
+            name="multi_s2_bug_risk"
+            value={formData.multi_s2_bug_risk}
+            required
+            leftLabel="1 = Very low risk"
+            rightLabel="5 = Very high risk"
+            onChange={onChange}
+            error={errors.multi_s2_bug_risk}
+          />
+          <ScaleQuestion
+            label="Q35. How much coordination overhead is likely required?"
+            name="multi_s2_coordination_overhead"
+            value={formData.multi_s2_coordination_overhead}
+            required
+            leftLabel="1 = Very low coordination"
+            rightLabel="5 = Very high coordination"
+            onChange={onChange}
+            error={errors.multi_s2_coordination_overhead}
+          />
+          <ScaleQuestion
+            label="Q36. How difficult is it to maintain API or event backward compatibility during this change?"
+            name="multi_s2_backward_compatibility_difficulty"
+            value={formData.multi_s2_backward_compatibility_difficulty}
+            required
+            leftLabel="1 = Very easy"
+            rightLabel="5 = Very difficult"
+            onChange={onChange}
+            error={errors.multi_s2_backward_compatibility_difficulty}
+          />
+          <ScaleQuestion
+            label="Q37. How difficult would it be to update and validate the recommendation business logic?"
+            name="multi_s2_business_logic_validation_difficulty"
+            value={formData.multi_s2_business_logic_validation_difficulty}
+            required
+            leftLabel="1 = Very easy"
+            rightLabel="5 = Very difficult"
+            onChange={onChange}
+            error={errors.multi_s2_business_logic_validation_difficulty}
+          />
+          <ScaleQuestion
+            label="Q38. How much operational effort would be required for deployment, synchronization, and monitoring?"
+            name="multi_s2_operational_effort"
+            value={formData.multi_s2_operational_effort}
+            required
+            leftLabel="1 = Very low effort"
+            rightLabel="5 = Very high effort"
+            onChange={onChange}
+            error={errors.multi_s2_operational_effort}
+          />
+          <ScaleQuestion
+            label="Q39. How much could this schema change affect developer productivity during implementation?"
+            name="multi_s2_productivity_impact"
+            value={formData.multi_s2_productivity_impact}
+            required
+            helper="Developer productivity measures iteration speed, automation efficiency, change failure rates, team collaboration, and overall developer experience."
+            leftLabel="1 = No impact"
+            rightLabel="5 = Very high impact"
+            onChange={onChange}
+            error={errors.multi_s2_productivity_impact}
+          />
+          <LimitedCheckboxGroup
+            label="Q40. Given that this scenario is implemented in a Multi-Model Persistence architecture, what helps the most?"
+            name="multi_s2_architecture_benefits"
+            values={formData.multi_s2_architecture_benefits}
+            options={multiS2BenefitOptions}
+            required
+            helper="Select 1 to 3 options."
+            exclusiveOption="No clear benefit from Multi-Model Persistence in this scenario."
+            onChange={onChange}
+            error={errors.multi_s2_architecture_benefits}
+          />
+          <LimitedCheckboxGroup
+            label="Q41. Given that this scenario is implemented in a Multi-Model Persistence architecture, what is most likely to make the change harder?"
+            name="multi_s2_architecture_challenges"
+            values={formData.multi_s2_architecture_challenges}
+            options={multiS2ChallengeOptions}
+            required
+            helper="Select 1 to 3 options."
+            exclusiveOption="No clear disadvantage from Multi-Model Persistence in this scenario."
+            onChange={onChange}
+            error={errors.multi_s2_architecture_challenges}
+          />
+        </div>
       </div>
 
       <div className="button-row split">

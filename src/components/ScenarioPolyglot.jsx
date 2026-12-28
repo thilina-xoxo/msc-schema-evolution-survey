@@ -1,68 +1,45 @@
 import ScaleQuestion from './ScaleQuestion'
-import SelectQuestion from './SelectQuestion'
 
-const changeRadiusOptions = [
-  'Very narrow — mainly one service/team',
-  'Narrow — one service plus limited downstream updates',
-  'Moderate — multiple services or downstream consumers',
-  'Broad — multiple teams, APIs/events, and data stores/models',
-  'Very broad — cross-team, cross-data, release, analytics, and operational impact',
-  'Not sure',
+const s1BenefitOptions = [
+  'Right database for the right data model.',
+  'Mature tooling for schema migrations.',
+  'Clear ownership within the Catalogue Intelligence Team boundary.',
+  'Separate evolution of database, service, and API changes.',
+  'Flexibility to update structured and document data independently.',
+  'No clear benefit from Polyglot Persistence in this scenario.',
 ]
 
-const scenarioOneEffortOptions = [
-  'Very low — less than 0.5 story points',
-  'Low — 0.5 to 1 story point',
-  'Medium — 2 story points',
-  'High — 3 to 5 story points',
-  'Very high — more than 5 story points',
-  'Not sure',
+const s1ChallengeOptions = [
+  'Coordinating database, service, and API changes together.',
+  'Keeping relational and document data consistent.',
+  'Testing changes across databases, services, and sync pipelines.',
+  'Managing deployment order and backward compatibility.',
+  'Debugging issues across multiple technologies and layers.',
+  'No clear disadvantage from Polyglot Persistence in this scenario.',
 ]
 
-const scenarioTwoEffortOptions = [
-  'Low — 1 to 2 story points',
-  'Medium — 3 to 5 story points',
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — more than 20 story points',
-  'Not sure',
+const multiS1BenefitOptions = [
+  'One database platform for multiple data models.',
+  'Less custom synchronization between separate database engines.',
+  'Clear ownership within the Catalogue Intelligence Team boundary.',
+  'Simpler coordination across database, service, and API changes.',
+  'Lower operational overhead for deployment, monitoring, and backup.',
+  'No clear benefit from Multi-Model Persistence in this scenario.',
 ]
 
-const scenarioThreeEffortOptions = [
-  'Medium — 3 to 5 story points',
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — 21 to 40 story points',
-  'Very large initiative — more than 40 story points',
-  'Not sure',
+const multiS1ChallengeOptions = [
+  'Managing consistency between relational and document models.',
+  'Testing changes across models, services, and sync pipelines.',
+  'Risk of hidden coupling inside the shared database platform.',
+  'Limited mature tooling for multi-model schema evolution.',
+  'Limitations in complex joins, queries, or document aggregations.',
+  'No clear disadvantage from Multi-Model Persistence in this scenario.',
 ]
 
-const scenarioFourEffortOptions = [
-  'High — 6 to 10 story points',
-  'Very high — 11 to 20 story points',
-  'Extremely high — 21 to 40 story points',
-  'Very large initiative — more than 40 story points',
-  'Requires architectural redesign / not feasible as a simple change',
-  'Not sure',
-]
-
-const implementationApproachOptions = [
-  'Synchronous API validation before deletion',
-  'Saga pattern',
-  'Event-driven validation',
-  'Soft delete with asynchronous verification',
-  'Read model / projection for delete eligibility',
-  'Central policy service',
-  'Manual operational approval',
-  'I am not sure',
-  'Other',
-]
-
-function SelectWithHelper({
+function NumericQuestion({
   label,
   name,
   value,
-  options,
   required,
   helper,
   onChange,
@@ -75,77 +52,90 @@ function SelectWithHelper({
         {required && <span className="required"> *</span>}
       </label>
       {helper && <p className="question-helper">{helper}</p>}
-      <select
+      <input
         id={name}
         name={name}
+        type="number"
+        min="1"
+        step="0.5"
+        inputMode="numeric"
         value={value}
         onChange={(event) => onChange(name, event.target.value)}
-      >
-        <option value="">Select an option</option>
-        {options.map((option) => (
-          <option value={option} key={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-      {error && <p className="error-message">{error}</p>}
-    </div>
-  )
-}
-
-function OtherTextField({ id, label, value, error, onChange }) {
-  return (
-    <div className={`question nested ${error ? 'has-error' : ''}`}>
-      <label className="question-label" htmlFor={id}>
-        {label}
-        <span className="required"> *</span>
-      </label>
-      <input
-        id={id}
-        name={id}
-        type="text"
-        value={value}
-        onChange={(event) => onChange(id, event.target.value)}
       />
       {error && <p className="error-message">{error}</p>}
     </div>
   )
 }
 
-function TextareaQuestion({
+function LimitedCheckboxGroup({
   label,
   name,
-  value,
-  placeholder,
+  values = [],
+  options,
+  required,
+  helper,
+  exclusiveOption,
   onChange,
+  error,
 }) {
+  function handleChange(option) {
+    if (!values.includes(option) && option === exclusiveOption) {
+      onChange(name, [option])
+      return
+    }
+
+    if (!values.includes(option) && values.length >= 3) {
+      return
+    }
+
+    const nextValues = values.includes(option)
+      ? values.filter((value) => value !== option)
+      : [...values.filter((value) => value !== exclusiveOption), option]
+
+    onChange(name, nextValues)
+  }
+
   return (
-    <div className="question">
-      <label className="question-label" htmlFor={name}>
+    <fieldset className={`question ${error ? 'has-error' : ''}`}>
+      <legend>
         {label}
-        <span className="optional-label">Optional</span>
-      </label>
-      <textarea
-        id={name}
-        name={name}
-        value={value}
-        placeholder={placeholder}
-        rows="4"
-        onChange={(event) => onChange(name, event.target.value)}
-      />
-    </div>
+        {required && <span className="required"> *</span>}
+      </legend>
+      {helper && <p className="question-helper">{helper}</p>}
+      <div className="option-list checkbox-grid">
+        {options.map((option) => (
+          <label className="choice" key={option}>
+            <input
+              type="checkbox"
+              name={name}
+              value={option}
+              checked={values.includes(option)}
+              disabled={
+                !values.includes(option) &&
+                values.length >= 3 &&
+                option !== exclusiveOption
+              }
+              onChange={() => handleChange(option)}
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="error-message">{error}</p>}
+    </fieldset>
   )
 }
 
-function ScenarioCard({ title, complexity, complexityClass, children }) {
+function ScenarioCard({ title, complexity, scope, children }) {
   return (
     <article className="scenario-card">
-      <div className="scenario-card-header">
-        <h3>{title}</h3>
-        <span className={`complexity-badge ${complexityClass}`}>
-          {complexity}
-        </span>
-      </div>
+      {(title || complexity) && (
+        <div className="scenario-card-header">
+          {title && <h3>{title}</h3>}
+          {complexity && <span className="complexity-badge">{complexity}</span>}
+        </div>
+      )}
+      {scope && <p className="scenario-scope">{scope}</p>}
       {children}
     </article>
   )
@@ -158,422 +148,264 @@ function ScenarioPolyglot({
   onBack,
   onNext,
 }) {
-  const storyPointHelper =
-    'Assume 1 story point is approximately equal to 1 working day of engineering effort.'
-
   return (
     <section>
-      <h2>Section 5_1 — Scenario-Based Evaluation: Polyglot Persistence</h2>
+      <h2>Section 4: Scenario-Based Evaluation of Persistence Strategies</h2>
       <p className="section-intro">
-        This section asks you to evaluate four schema evolution scenarios under
-        Architecture A — Polyglot Persistence.
+        This section asks you to evaluate schema evolution tasks under Polyglot
+        and Multi-Model persistence strategies.
       </p>
-      <p className="section-intro">
-        In this architecture, different services use different operational
-        databases based on workload, such as document, relational, key-value,
-        graph, and search-oriented stores.
-      </p>
-      <div className="info-box">
-        <p>
-          The architecture diagram is a high-level reference only. In a real
-          microservice system, each team may own multiple services, background
-          jobs, event consumers, APIs, pipelines, or deployment units.
-          Therefore, please do not try to count exact internal components.
-          Instead, answer based on the likely change impact radius and your
-          practical engineering judgement.
-        </p>
-        <p>{storyPointHelper}</p>
-      </div>
-
-      <div className="architecture-reminder diagram-link-card">
-        <div>
-          <h3>Architecture A — Polyglot Persistence Diagram</h3>
-          <p>
-            Open the diagram if you need a quick reminder of the high-level
-            Polyglot Persistence architecture before answering the scenarios.
-          </p>
-        </div>
-        <a
-          href="/diagrams/modavista_arch_v3_clean.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          View Architecture A — Polyglot Persistence Diagram
-        </a>
-      </div>
 
       <div className="scenario-list">
         <ScenarioCard
-          title="Scenario 5_1.1 — Customer Profile Attribute Extension"
-          complexity="Low"
-          complexityClass=""
+          title="Scenario 4.1: Catalogue Enrichment for Regional Product Experience"
+          complexity="Complexity: Medium"
+          scope="Scope: Mainly within one domain/team"
         >
           <div className="scenario-description">
             <p>
-              The Customer Identity and Trust Team needs to add two optional
-              customer profile fields: <code>preferred_language</code> and{' '}
-              <code>preferred_size_category</code>.
+              ModaVista wants to launch region-specific product pages for
+              different EU markets, such as Germany, France, Italy, and Spain.
+              For example, the same product may need different display content,
+              size guidance, and enrichment details depending on the customer’s
+              region.
             </p>
             <p>
-              Customer profiles are stored in a document database. These fields
-              may also be exposed through APIs/events and used by downstream
-              personalization, recommendation, customer experience, or analytics
-              flows.
+              To support this business requirement using a Polyglot Persistence
+              architecture, the Catalogue Intelligence Team (CAT) updates
+              PostgreSQL and MongoDB within its bounded context.
+            </p>
+            <p>
+              1. Database Migrations: Relational and Document
+            </p>
+            <p>
+              The Catalogue Intelligence Team (CAT) deploys a new
+              product_region_profile table to PostgreSQL and extends enrichment
+              documents in MongoDB.
+            </p>
+            <p>
+              These migrations are backward-compatible to ensure existing
+              services do not crash during the data layer transition.
+            </p>
+            <p>2. Internal Service Layer Updates</p>
+            <p>
+              Update internal code, repositories, and APIs within the CAT Team
+              boundary to read and write the new regional fields.
+            </p>
+            <p>
+              This affects approximately 4-6 internal components that must be
+              redeployed to recognize the updated schema.
+            </p>
+            <p>3. Sync Pipelines and Event Schema</p>
+            <p>
+              Modify the CAT Team synchronization and indexing jobs to align
+              data between the PostgreSQL and MongoDB stores.
+            </p>
+            <p>
+              Update the outbound catalogue event schema to broadcast regional
+              product updates to the rest of the business.
             </p>
           </div>
 
           <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q22. Estimated implementation effort"
-              name="poly_s1_effort"
-              value={formData.poly_s1_effort}
-              options={scenarioOneEffortOptions}
+            <NumericQuestion
+              label="Q8. Estimated total implementation effort for this scenario"
+              name="polyglot_s1_effort_story_points"
+              value={formData.polyglot_s1_effort_story_points}
               required
-              helper={storyPointHelper}
+              helper="Enter your estimate in story points. Assume 1 story point = approximately 1 working day of engineering effort. Estimate the total effort across the affected Catalogue Intelligence Team scope, not only one small service. Include PostgreSQL schema changes, MongoDB document changes, API/event updates, migration, testing, validation, and deployment effort."
               onChange={onChange}
-              error={errors.poly_s1_effort}
-            />
-            <SelectQuestion
-              label="Q23. How broad is the likely change impact radius for this scenario?"
-              name="poly_s1_change_radius"
-              value={formData.poly_s1_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.poly_s1_change_radius}
+              error={errors.polyglot_s1_effort_story_points}
             />
             <ScaleQuestion
-              label="Q24. How much mental effort is required to understand the full impact of this change?"
-              name="poly_s1_cognitive_load"
-              value={formData.poly_s1_cognitive_load}
+              label="Q9. How much mental effort is required to understand the full impact of this change?"
+              name="polyglot_s1_mental_effort"
+              value={formData.polyglot_s1_mental_effort}
               required
               leftLabel="1 = Very low effort"
               rightLabel="5 = Very high effort"
               onChange={onChange}
-              error={errors.poly_s1_cognitive_load}
+              error={errors.polyglot_s1_mental_effort}
             />
             <ScaleQuestion
-              label="Q25. How high is the risk of bugs or data issues?"
-              name="poly_s1_bug_risk"
-              value={formData.poly_s1_bug_risk}
+              label="Q10. How high is the risk of bugs or data issues?"
+              name="polyglot_s1_bug_data_risk"
+              value={formData.polyglot_s1_bug_data_risk}
               required
               leftLabel="1 = Very low risk"
               rightLabel="5 = Very high risk"
               onChange={onChange}
-              error={errors.poly_s1_bug_risk}
+              error={errors.polyglot_s1_bug_data_risk}
             />
             <ScaleQuestion
-              label="Q26. How much coordination overhead is likely required?"
-              name="poly_s1_coordination_overhead"
-              value={formData.poly_s1_coordination_overhead}
+              label="Q11. How much coordination overhead is likely required?"
+              name="polyglot_s1_coordination_overhead"
+              value={formData.polyglot_s1_coordination_overhead}
               required
               leftLabel="1 = Very low coordination"
               rightLabel="5 = Very high coordination"
               onChange={onChange}
-              error={errors.poly_s1_coordination_overhead}
+              error={errors.polyglot_s1_coordination_overhead}
             />
-            <TextareaQuestion
-              label="Q27. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="poly_s1_comment"
-              value={formData.poly_s1_comment}
+            <ScaleQuestion
+              label="Q12. How much could this schema change affect developer productivity during implementation?"
+              name="polyglot_s1_productivity_impact"
+              value={formData.polyglot_s1_productivity_impact}
+              required
+              helper="Developer productivity measures iteration speed, automation efficiency, change failure rates, team collaboration, and overall developer experience."
+              leftLabel="1 = No impact"
+              rightLabel="5 = Very high impact"
               onChange={onChange}
+              error={errors.polyglot_s1_productivity_impact}
+            />
+            <LimitedCheckboxGroup
+              label="Q13. Given that this scenario is implemented in a Polyglot Persistence architecture, what helps the most?"
+              name="polyglot_s1_architecture_benefits"
+              values={formData.polyglot_s1_architecture_benefits}
+              options={s1BenefitOptions}
+              required
+              helper="Select 1 to 3 options."
+              exclusiveOption="No clear benefit from Polyglot Persistence in this scenario."
+              onChange={onChange}
+              error={errors.polyglot_s1_architecture_benefits}
+            />
+            <LimitedCheckboxGroup
+              label="Q14. Given that this scenario is implemented in a Polyglot Persistence architecture, what is most likely to make the change harder?"
+              name="polyglot_s1_architecture_challenges"
+              values={formData.polyglot_s1_architecture_challenges}
+              options={s1ChallengeOptions}
+              required
+              helper="Select 1 to 3 options."
+              exclusiveOption="No clear disadvantage from Polyglot Persistence in this scenario."
+              onChange={onChange}
+              error={errors.polyglot_s1_architecture_challenges}
             />
           </div>
         </ScenarioCard>
 
         <ScenarioCard
-          title="Scenario 5_1.2 — Product Identifier Type Change"
-          complexity="Medium to High"
-          complexityClass="medium-to-high"
         >
           <div className="scenario-description">
             <p>
-              The Catalogue Intelligence Team needs to change{' '}
-              <code>product_id</code> from Integer to UUID string.
+              To support the same business requirement using a Multi-Model
+              Persistence architecture, the Catalogue Intelligence Team (CAT)
+              updates both relational/tabular and document models within Azure
+              Cosmos DB.
+            </p>
+            <p>1. Database Migrations: Relational and Document</p>
+            <p>
+              The Catalogue Intelligence Team (CAT) adds the new
+              product_region_profile table structure to the relational/tabular
+              model and extends the regional enrichment fields in the document
+              model within Azure Cosmos DB.
             </p>
             <p>
-              This identifier may be used across catalogue, cart, order,
-              recommendation, search, event messages, and analytical pipelines.
+              These dual-model schema updates are backward-compatible to ensure
+              existing application components do not crash during the database
+              transition.
+            </p>
+            <p>2. Internal Service Layer Updates</p>
+            <p>
+              Internal data access logic, domain models, repositories, and
+              catalogue APIs within the CAT Team boundary are updated to read
+              and write the new regional fields from both updated data models.
+            </p>
+            <p>
+              This affects approximately 3-5 internal components that must be
+              redeployed to recognize and serve the new regional attributes.
+            </p>
+            <p>3. Sync Pipelines and Event Schema</p>
+            <p>
+              The CAT Team adjusts internal indexing or synchronization logic
+              to keep the relational/tabular and document views properly
+              aligned within the same multi-model database platform.
+            </p>
+            <p>
+              The outbound catalogue event schema is updated to broadcast
+              regional product updates to the rest of the business.
+            </p>
+            <p className="architecture-note-heading">Architecture Note</p>
+            <p>
+              This approach may provide a simpler codebase and lower
+              operational overhead because both models are handled within one
+              database platform. However, the team may still encounter
+              limitations when handling complex relational-style joins or deep
+              document aggregations.
             </p>
           </div>
 
           <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q28. Estimated implementation effort"
-              name="poly_s2_effort"
-              value={formData.poly_s2_effort}
-              options={scenarioTwoEffortOptions}
+            <NumericQuestion
+              label="Q15. Estimated total implementation effort for this scenario"
+              name="multi_s1_effort"
+              value={formData.multi_s1_effort}
               required
-              helper={storyPointHelper}
+              helper="Enter your estimate in story points. Assume 1 story point = approximately 1 working day of engineering effort. Estimate the total effort across the affected Catalogue Intelligence Team scope, not only one small service. Include Azure Cosmos DB relational/tabular model changes, document model changes, API/event updates, migration, testing, validation, and deployment effort."
               onChange={onChange}
-              error={errors.poly_s2_effort}
-            />
-            <SelectQuestion
-              label="Q29. How broad is the likely change impact radius for this scenario?"
-              name="poly_s2_change_radius"
-              value={formData.poly_s2_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.poly_s2_change_radius}
+              error={errors.multi_s1_effort}
             />
             <ScaleQuestion
-              label="Q30. How much mental effort is required to understand the full impact of this change?"
-              name="poly_s2_cognitive_load"
-              value={formData.poly_s2_cognitive_load}
+              label="Q16. How much mental effort is required to understand the full impact of this change?"
+              name="multi_s1_cognitive_load"
+              value={formData.multi_s1_cognitive_load}
               required
               leftLabel="1 = Very low effort"
               rightLabel="5 = Very high effort"
               onChange={onChange}
-              error={errors.poly_s2_cognitive_load}
+              error={errors.multi_s1_cognitive_load}
             />
             <ScaleQuestion
-              label="Q31. How high is the risk of bugs or data inconsistency?"
-              name="poly_s2_bug_risk"
-              value={formData.poly_s2_bug_risk}
+              label="Q17. How high is the risk of bugs or data issues?"
+              name="multi_s1_bug_risk"
+              value={formData.multi_s1_bug_risk}
               required
               leftLabel="1 = Very low risk"
               rightLabel="5 = Very high risk"
               onChange={onChange}
-              error={errors.poly_s2_bug_risk}
+              error={errors.multi_s1_bug_risk}
             />
             <ScaleQuestion
-              label="Q32. How much coordination overhead is likely required?"
-              name="poly_s2_coordination_overhead"
-              value={formData.poly_s2_coordination_overhead}
+              label="Q18. How much coordination overhead is likely required?"
+              name="multi_s1_coordination_overhead"
+              value={formData.multi_s1_coordination_overhead}
               required
               leftLabel="1 = Very low coordination"
               rightLabel="5 = Very high coordination"
               onChange={onChange}
-              error={errors.poly_s2_coordination_overhead}
+              error={errors.multi_s1_coordination_overhead}
             />
             <ScaleQuestion
-              label="Q33. How difficult is it to maintain backward compatibility during this change?"
-              name="poly_s2_backward_compatibility_difficulty"
-              value={formData.poly_s2_backward_compatibility_difficulty}
+              label="Q19. How much could this schema change affect developer productivity during implementation?"
+              name="multi_s1_productivity_impact"
+              value={formData.multi_s1_productivity_impact}
               required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
+              helper="Developer productivity measures iteration speed, automation efficiency, change failure rates, team collaboration, and overall developer experience."
+              leftLabel="1 = No impact"
+              rightLabel="5 = Very high impact"
               onChange={onChange}
-              error={errors.poly_s2_backward_compatibility_difficulty}
+              error={errors.multi_s1_productivity_impact}
             />
-            <TextareaQuestion
-              label="Q34. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="poly_s2_comment"
-              value={formData.poly_s2_comment}
-              onChange={onChange}
-            />
-          </div>
-        </ScenarioCard>
-
-        <ScenarioCard
-          title="Scenario 5_1.3 — Customer Entity Split for Security and Compliance"
-          complexity="High"
-          complexityClass="high"
-        >
-          <div className="scenario-description">
-            <p>
-              The Customer Identity and Trust Team needs to split the existing
-              customer profile into two parts: an authentication profile and a
-              public customer profile.
-            </p>
-            <p>
-              This change is required to improve security, privacy, and
-              compliance separation. It may affect document structure, APIs,
-              events, consumers, data migration, testing, and analytics flows.
-            </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q35. Estimated implementation effort"
-              name="poly_s3_effort"
-              value={formData.poly_s3_effort}
-              options={scenarioThreeEffortOptions}
+            <LimitedCheckboxGroup
+              label="Q20. Given that this scenario is implemented in a Multi-Model Persistence architecture, what helps the most?"
+              name="multi_s1_architecture_benefits"
+              values={formData.multi_s1_architecture_benefits}
+              options={multiS1BenefitOptions}
               required
-              helper={storyPointHelper}
+              helper="Select 1 to 3 options."
+              exclusiveOption="No clear benefit from Multi-Model Persistence in this scenario."
               onChange={onChange}
-              error={errors.poly_s3_effort}
+              error={errors.multi_s1_architecture_benefits}
             />
-            <SelectQuestion
-              label="Q36. How broad is the likely change impact radius for this scenario?"
-              name="poly_s3_change_radius"
-              value={formData.poly_s3_change_radius}
-              options={changeRadiusOptions}
+            <LimitedCheckboxGroup
+              label="Q21. Given that this scenario is implemented in a Multi-Model Persistence architecture, what is most likely to make the change harder?"
+              name="multi_s1_architecture_challenges"
+              values={formData.multi_s1_architecture_challenges}
+              options={multiS1ChallengeOptions}
               required
+              helper="Select 1 to 3 options."
+              exclusiveOption="No clear disadvantage from Multi-Model Persistence in this scenario."
               onChange={onChange}
-              error={errors.poly_s3_change_radius}
-            />
-            <ScaleQuestion
-              label="Q37. How much mental effort is required to understand the full impact of this change?"
-              name="poly_s3_cognitive_load"
-              value={formData.poly_s3_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.poly_s3_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q38. How high is the data, privacy, or compliance risk?"
-              name="poly_s3_data_risk"
-              value={formData.poly_s3_data_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.poly_s3_data_risk}
-            />
-            <ScaleQuestion
-              label="Q39. How much coordination overhead is likely required?"
-              name="poly_s3_coordination_overhead"
-              value={formData.poly_s3_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.poly_s3_coordination_overhead}
-            />
-            <ScaleQuestion
-              label="Q40. How difficult is the data migration likely to be?"
-              name="poly_s3_migration_difficulty"
-              value={formData.poly_s3_migration_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.poly_s3_migration_difficulty}
-            />
-            <ScaleQuestion
-              label="Q41. How difficult is testing and validation likely to be?"
-              name="poly_s3_testing_difficulty"
-              value={formData.poly_s3_testing_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.poly_s3_testing_difficulty}
-            />
-            <TextareaQuestion
-              label="Q42. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="poly_s3_comment"
-              value={formData.poly_s3_comment}
-              onChange={onChange}
-            />
-          </div>
-        </ScenarioCard>
-
-        <ScenarioCard
-          title="Scenario 5_1.4 — Cross-Service Delete Rule"
-          complexity="Extreme"
-          complexityClass="extreme"
-        >
-          <div className="scenario-description">
-            <p>
-              The business requires that a customer cannot be permanently
-              deleted if they have pending orders, active shipments, or
-              unresolved returns.
-            </p>
-            <p>
-              This rule may affect Customer Service, Order Service, Fulfilment
-              Service, Returns Service, APIs, events, consistency handling,
-              failure handling, and compliance workflows.
-            </p>
-          </div>
-
-          <div className="scenario-questions">
-            <SelectWithHelper
-              label="Q43. Estimated implementation effort"
-              name="poly_s4_effort"
-              value={formData.poly_s4_effort}
-              options={scenarioFourEffortOptions}
-              required
-              helper={storyPointHelper}
-              onChange={onChange}
-              error={errors.poly_s4_effort}
-            />
-            <SelectQuestion
-              label="Q44. How broad is the likely change impact radius for this scenario?"
-              name="poly_s4_change_radius"
-              value={formData.poly_s4_change_radius}
-              options={changeRadiusOptions}
-              required
-              onChange={onChange}
-              error={errors.poly_s4_change_radius}
-            />
-            <ScaleQuestion
-              label="Q45. How much mental effort is required to understand the full impact of this change?"
-              name="poly_s4_cognitive_load"
-              value={formData.poly_s4_cognitive_load}
-              required
-              leftLabel="1 = Very low effort"
-              rightLabel="5 = Very high effort"
-              onChange={onChange}
-              error={errors.poly_s4_cognitive_load}
-            />
-            <ScaleQuestion
-              label="Q46. How high is the consistency or compliance risk?"
-              name="poly_s4_consistency_risk"
-              value={formData.poly_s4_consistency_risk}
-              required
-              leftLabel="1 = Very low risk"
-              rightLabel="5 = Very high risk"
-              onChange={onChange}
-              error={errors.poly_s4_consistency_risk}
-            />
-            <ScaleQuestion
-              label="Q47. How much coordination overhead is likely required?"
-              name="poly_s4_coordination_overhead"
-              value={formData.poly_s4_coordination_overhead}
-              required
-              leftLabel="1 = Very low coordination"
-              rightLabel="5 = Very high coordination"
-              onChange={onChange}
-              error={errors.poly_s4_coordination_overhead}
-            />
-            <ScaleQuestion
-              label="Q48. How difficult is it to enforce this rule across services?"
-              name="poly_s4_rule_enforcement_difficulty"
-              value={formData.poly_s4_rule_enforcement_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.poly_s4_rule_enforcement_difficulty}
-            />
-            <ScaleQuestion
-              label="Q49. How difficult is failure handling or rollback likely to be?"
-              name="poly_s4_failure_handling_difficulty"
-              value={formData.poly_s4_failure_handling_difficulty}
-              required
-              leftLabel="1 = Very easy"
-              rightLabel="5 = Very difficult"
-              onChange={onChange}
-              error={errors.poly_s4_failure_handling_difficulty}
-            />
-            <SelectQuestion
-              label="Q50. Which implementation approach would you most likely consider?"
-              name="poly_s4_preferred_implementation_approach"
-              value={formData.poly_s4_preferred_implementation_approach}
-              options={implementationApproachOptions}
-              required
-              onChange={onChange}
-              error={errors.poly_s4_preferred_implementation_approach}
-            />
-            {formData.poly_s4_preferred_implementation_approach === 'Other' && (
-              <OtherTextField
-                id="poly_s4_preferred_implementation_approach_other"
-                label="Please specify the implementation approach"
-                value={formData.poly_s4_preferred_implementation_approach_other}
-                error={errors.poly_s4_preferred_implementation_approach_other}
-                onChange={onChange}
-              />
-            )}
-            <TextareaQuestion
-              label="Q51. Optional: What is the main challenge, assumption, or practice you would consider for this scenario?"
-              name="poly_s4_comment"
-              value={formData.poly_s4_comment}
-              onChange={onChange}
+              error={errors.multi_s1_architecture_challenges}
             />
           </div>
         </ScenarioCard>
@@ -592,3 +424,4 @@ function ScenarioPolyglot({
 }
 
 export default ScenarioPolyglot
+
