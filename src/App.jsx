@@ -226,8 +226,8 @@ function App() {
         <header className="survey-header">
           <p className="eyebrow">MSc Research Survey</p>
           <h1>
-            Schema Evolution and Developer Productivity in Multi-Model and
-            Polyglot Microservices
+            Schema Evolution and Developer Productivity in Microservices: A
+            Practitioner Survey Comparing Polyglot and Multi-Model Persistence
           </h1>
           <div className="progress-wrap">
             <div className="progress-text">
