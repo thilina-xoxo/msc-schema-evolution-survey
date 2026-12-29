@@ -71,7 +71,7 @@ export const consentQuestions = [
     type: 'consent',
     label: 'Consent and eligibility',
     statement:
-      'I am 18 or older and work, or have recently worked, in software or data engineering (interns included). I have read the introduction, I am taking part voluntarily, and I will answer personally without using AI to complete the survey. I understand that no name or email is collected, that I can stop at any time before submitting, and that only combined results will be published.',
+      'I am 18 or older, and I work or have recently worked in software or data engineering (interns included). I have read the introduction and I am taking part voluntarily. I will answer the questions myself, without using AI. I understand that my name and email are not collected, that I can stop at any time before I submit, and that only combined results and anonymous quotes will be published.',
   },
 ]
 
@@ -125,7 +125,7 @@ export const backgroundQuestions = [
   {
     id: 'q05',
     type: 'matrix',
-    label: 'What is your highest level of experience with each database type?',
+    label: 'How much experience do you have with each type of database?',
     columns: ['None', 'Study or trial only', 'Used in production'],
     rows: [
       {
@@ -159,7 +159,7 @@ export const backgroundQuestions = [
     name: 'q07_team_persistence',
     type: 'single',
     label:
-      'Which best describes how the main service or product your team works on stores its data?',
+      'How does the main service or product your team works on store its data?',
     options: [
       'One database, using one data model',
       'One database, using two or more data models (e.g. PostgreSQL tables + JSONB)',
@@ -230,8 +230,7 @@ export const deliveryQuestions = [
     id: 'q12',
     name: 'q12_ai_use',
     type: 'single',
-    label:
-      'Which best describes how you use AI coding tools for schema-related work?',
+    label: 'How do you mainly use AI coding tools for schema-related work?',
     options: [
       'I do not use them for this work',
       'For questions or small code and query snippets',
@@ -286,7 +285,7 @@ function setupQuestions({ first, prefix, bothTeams }) {
         ? 'How many working days of hands-on effort would this change most likely need, for both teams together?'
         : 'How many working days of hands-on effort would this change most likely need?',
       helper:
-        'Include design, coding, migrations, testing and code review. Do not include waiting time.',
+        'Count design, coding, migrations, testing and code review, but not waiting time.',
       unit: 'working days',
       min: 0.5,
       max: bothTeams ? 120 : 60,
@@ -323,7 +322,7 @@ function setupQuestions({ first, prefix, bothTeams }) {
       name: column(4, 'coordination_share'),
       type: 'single',
       label:
-        'What share of the total time to deliver this change would go to coordinating with, or waiting for, the other team?',
+        'What share of the total delivery time would go to coordinating with the other team or waiting for them?',
       options: COORDINATION_SHARE,
     })
   }
@@ -335,8 +334,7 @@ const aiPreferenceQuestion = (id, scenario) => ({
   id,
   name: `${id}_${scenario}_ai_helps_more`,
   type: 'single',
-  label:
-    'For this change, in which setup would AI coding tools help you more?',
+  label: 'In which setup would AI coding tools help you more with this change?',
   options: AI_SETUP_PREFERENCE,
 })
 
@@ -446,7 +444,7 @@ export const practiceQuestions = [
     id: 'q36',
     type: 'matrix',
     label:
-      'How important is each factor for making database schema changes quickly and safely?',
+      'How important is each of these factors for changing a database schema quickly and safely?',
     helper:
       '1 = Not important, 2 = Slightly, 3 = Moderately, 4 = Very, 5 = Essential',
     columns: ['1', '2', '3', '4', '5'],
@@ -506,7 +504,7 @@ export const practiceQuestions = [
     name: 'q40_polyglot_conditions',
     type: 'multi',
     label:
-      'Which conditions would make you choose separate specialised databases over one multi-model database for a service?',
+      'When would you choose separate specialised databases over one multi-model database for a service?',
     max: 3,
     options: [
       'Very high data volume or traffic',
@@ -526,9 +524,9 @@ export const practiceQuestions = [
     type: 'text',
     optional: true,
     label:
-      'Describe one tool, shortcut or way of working your team has actually used that made a schema change faster or safer.',
+      'Tell me about one tool, shortcut or way of working your team has actually used that made a schema change faster or safer.',
     helper:
-      'For example: what was the problem, what did you do, and what difference did it make? Please do not name people or companies.',
+      'For example, what was the problem, what did you do, and what difference did it make? Please leave out the names of people and companies.',
   },
 ]
 
@@ -536,7 +534,7 @@ export const realChangeQuestions = [
   {
     id: 'q42',
     type: 'matrix',
-    label: 'What did that change affect?',
+    label: 'How many of each did that change affect?',
     columns: ['1', '2', '3 or more', NO_SUCH_CHANGE],
     linkedColumn: NO_SUCH_CHANGE,
     rows: [
@@ -591,7 +589,7 @@ export const planningQuestions = [
     name: 'q45_management_actions',
     type: 'multi',
     label:
-      'Which management actions most improve confidence in delivering a schema change on time?',
+      'Which management actions would make you most confident that a schema change will be delivered on time?',
     max: 3,
     options: [
       'A short technical investigation before committing to a deadline',
