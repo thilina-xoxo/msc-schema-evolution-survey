@@ -1,4 +1,4 @@
-import { hasNoRecentChange } from './questions'
+import { hasMoreDistributedExperience, hasNoRecentChange } from './questions'
 
 function validateNumber(value, { min, max }) {
   const number = Number(value)
@@ -50,6 +50,14 @@ function validateQuestion(question, answers) {
     }
   } else if (!question.optional && !answers[question.name]) {
     errors[question.name] = 'Please choose one answer.'
+  }
+
+  if (
+    question.name === 'q04_distributed_experience' &&
+    hasMoreDistributedExperience(answers)
+  ) {
+    errors[question.name] =
+      'This is longer than your total experience in the question above. Please check both answers.'
   }
 
   if (
