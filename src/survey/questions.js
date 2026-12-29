@@ -71,7 +71,7 @@ export const consentQuestions = [
     type: 'consent',
     label: 'Consent and eligibility',
     statement:
-      'I am 18 or older, and I work or have recently worked in software or data engineering (interns included). I have read the introduction and I am taking part voluntarily. I will answer the questions myself, without using AI. I understand that my name and email are not collected, that I can stop at any time before I submit, and that only combined results and anonymous quotes will be published.',
+      'I am 18 or older, and I work or have recently worked in a software or data engineering role or team (interns included). I have read the introduction and I am taking part voluntarily. I will answer the questions myself, without using AI. I understand that my name and email are not collected, that I can stop at any time before I submit, and that only combined results and anonymous quotes will be published.',
   },
 ]
 
