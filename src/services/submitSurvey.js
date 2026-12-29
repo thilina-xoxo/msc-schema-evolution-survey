@@ -1,5 +1,5 @@
 const SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbzu4UCgQB71jhUiCBioCOLNfWexbwnJPJ79y-9fRX0x1ftlb507cDERVNVszue4TSY0/exec'
+  'https://script.google.com/macros/s/AKfycbyragjbfQwxuKamYw2ob3DbcJ9RrHYDhsh2r0rx6epenMucFAlKG8Z1rnv5tSKqopBR/exec'
 // Differs from the first version, so an Apps Script that has not been updated
 // rejects the new answers instead of saving empty rows.
 const SURVEY_TOKEN = 'msc_schema_evolution_survey_2026_v2'
