@@ -6,8 +6,8 @@ React + Vite survey application for an MSc research study on:
 
 The survey investigates how schema evolution affects developer productivity, engineering effort, cognitive load, coordination overhead, tooling practices, and delivery planning in microservice-based systems. It compares two persistence strategies:
 
-- **Polyglot Persistence**: services use different operational database technologies based on workload.
-- **Multi-Model Persistence**: services use a unified operational persistence platform that supports multiple data models.
+- **Polyglot Persistence**: a service that needs several data models uses a separate specialised database for each.
+- **Multi-Model Persistence**: a service that needs several data models keeps them in one database that supports them all.
 
 ## Research Context
 
@@ -23,22 +23,20 @@ The survey is designed to collect practitioner perspectives on:
 
 ## Application Overview
 
-The application is a single-page multi-step survey built with React and Vite. It uses local React state for survey responses and submits data to a Google Apps Script endpoint, which writes responses into Google Sheets.
+The application is a single-page multi-step survey built with React and Vite. It keeps responses in local React state and submits them to a Google Apps Script endpoint, which writes one row per participant into Google Sheets.
 
-The survey currently contains 10 steps:
+The survey has 45 questions in 8 steps:
 
-1. Consent and Eligibility
-2. Participant Background
-3. Baseline Understanding of Reference Architecture
-4. General Experience with Schema Evolution
-5. Scenario-Based Evaluation: Polyglot Persistence
-6. Scenario-Based Evaluation: Multi-Model Persistence
-7. Comparative Evaluation of Polyglot and Multi-Model Persistence
-8. Tooling, Practices, and Productivity Hacks
-9. Managerial and Delivery Impact
-10. Final Reflection
+1. Consent
+2. Background
+3. Your team's delivery
+4. The ModaVista system (two setups)
+5. Scenario 1: a change inside one team
+6. Scenario 2: a change across two teams
+7. Priorities and team practices
+8. Real changes and planning
 
-The final survey ends at **Q109**.
+Half of the participants see Setup A (Polyglot) first and half see Setup B (Multi-Model) first. The order is chosen at random, kept across reloads, and saved in the `setup_order` column. Questions are always numbered 1 to 45 on screen, so for participants who see Setup B first the number on screen differs from the number in the column name.
 
 ## Tech Stack
 
@@ -56,17 +54,16 @@ No TypeScript or external UI component libraries are used.
 ```text
 .
 ├── google-apps-script/
-│   └── Code.gs
-├── public/
-│   └── diagrams/
-│       ├── modavista_arch_v3_clean.html
-│       └── modavista_multimodel_v2_clean.html
+│   └── Code.gs                  saves responses to Google Sheets
+├── public/diagrams/             both setups as images
 ├── src/
-│   ├── components/
-│   ├── services/
-│   │   └── submitSurvey.js
-│   ├── utils/
-│   │   └── participantId.js
+│   ├── components/              question fields, setup diagram, scenario pages
+│   ├── services/submitSurvey.js
+│   ├── survey/
+│   │   ├── architecture.js      databases used by each team in each setup
+│   │   ├── questions.js         all questions, options and column names
+│   │   └── validation.js
+│   ├── utils/participant.js     random ID and setup order
 │   ├── App.css
 │   ├── App.jsx
 │   └── main.jsx
@@ -108,41 +105,31 @@ npm run lint
 
 ## Data Submission
 
-Survey responses are submitted through:
+[src/services/submitSurvey.js](src/services/submitSurvey.js) sends the answers to the Apps Script in [google-apps-script/Code.gs](google-apps-script/Code.gs), which adds one row to the `responses_v2` tab.
 
-[src/services/submitSurvey.js](src/services/submitSurvey.js)
+- Answers to "select all" and "select up to 3" questions are separated by ` | `.
+- Rating scales are saved as numbers.
+- A repeated submission with the same `participant_id` is saved once.
+- The participant sees an error, and keeps their answers, if saving fails.
+- Tabs from the first version of the survey are not changed.
 
-The payload includes a survey token, participant ID, and section-specific response objects. The Google Apps Script endpoint validates the token and writes responses into separate Google Sheet tabs.
+### Updating the Apps Script
 
-Google Apps Script source:
+Changes to `Code.gs` in this repository do not reach Google by themselves:
 
-[google-apps-script/Code.gs](google-apps-script/Code.gs)
+1. Open the Google Sheet, then **Extensions > Apps Script**.
+2. Replace the script with the contents of `google-apps-script/Code.gs` and save.
+3. Choose **Deploy > Manage deployments**, edit the current deployment, select **New version**, and deploy. This keeps the same URL.
+4. Check that it runs as you and that **Who has access** is **Anyone**. Otherwise submissions fail.
 
-Current sheet tabs include:
+Update the script and the website together. Each version of the website works only with the matching version of the script.
 
-- `participant_background`
-- `architecture_context`
-- `schema_evolution_experience`
-- `scenario_polyglot`
-- `scenario_multimodel`
-- `comparative_evaluation`
-- `tooling_practices`
-- `managerial_delivery_impact`
-- `final_reflection`
+## Architecture Setups
 
-The `participant_id` is used as the common linking key across tabs.
+- Setup A: Polyglot. CAT uses PostgreSQL and MongoDB; PDT uses Neo4j and MongoDB.
+- Setup B: Multi-Model. CAT uses PostgreSQL with JSONB; PDT uses ArangoDB.
 
-## Architecture Diagrams
-
-The survey references two high-level architecture diagrams:
-
-- Architecture A: Polyglot Persistence  
-  [public/diagrams/modavista_arch_v3_clean.html](public/diagrams/modavista_arch_v3_clean.html)
-
-- Architecture B: Multi-Model Persistence  
-  [public/diagrams/modavista_multimodel_v2_clean.html](public/diagrams/modavista_multimodel_v2_clean.html)
-
-These diagrams are used as reference context only. Participants are instructed to answer based on likely change impact radius and practical engineering judgement, rather than exact component counts.
+The other four teams are the same in both setups.
 
 ## Privacy and Participation Notes
 
@@ -161,20 +148,17 @@ Before publishing or deploying:
 
 - confirm the Google Apps Script endpoint in `submitSurvey.js`
 - confirm the Apps Script deployment is active
-- confirm Google Sheet headers match `Code.gs`
 - run `npm run build`
 - test final submission end to end
+- delete the test row from `responses_v2`
 - verify architecture diagram links open correctly
 - verify mobile layout and readability
 
 ## Maintenance Notes
 
-When changing survey questions, keep these aligned:
+When adding, removing or renaming a question column, change it in both:
 
-- `initialFormData` in `src/App.jsx`
-- validation functions in `src/App.jsx`
-- UI fields in `src/components/`
-- payload structure in `src/services/submitSurvey.js`
-- sheet headers in `google-apps-script/Code.gs`
+- `src/survey/questions.js`
+- `ANSWER_COLUMNS` in `google-apps-script/Code.gs`
 
 Avoid changing field names after data collection begins unless the Google Sheet schema and analysis plan are updated at the same time.
