@@ -139,6 +139,8 @@ The survey introduction informs participants that:
 
 - participation is voluntary
 - participants may stop before final submission
+- anonymous answers cannot be removed after submission, and are deleted after the MSc is completed
+- the researcher can be contacted by email
 - no personally identifiable information should be entered
 - names, emails, phone numbers, organization names, company names, LinkedIn profiles, or other direct identifiers should not be included in free-text responses
 
@@ -148,11 +150,12 @@ The application generates a participant ID for linking section responses without
 
 Before publishing or deploying:
 
+- add the ethics reference to `ETHICS_NUMBER` in `src/components/Introduction.jsx`
 - confirm the Google Apps Script endpoint in `submitSurvey.js`
 - confirm the Apps Script deployment is active
 - run `npm run build`
 - test final submission end to end
-- delete the test row from `responses_v2`
+- delete the test and mock rows from `responses_v2`
 - verify architecture diagram links open correctly
 - verify mobile layout and readability
 

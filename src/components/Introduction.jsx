@@ -1,3 +1,12 @@
+// Fill this in when the University Ethics Review Committee has issued it. The
+// line is hidden while it is empty.
+const ETHICS_NUMBER = ''
+
+const RESEARCHER = {
+  name: 'R.T.M. Rajapaksha',
+  email: 'thilinar.25@cse.mrt.ac.lk',
+}
+
 function Introduction() {
   return (
     <div className="survey-introduction">
@@ -18,14 +27,27 @@ function Introduction() {
           details or company names in the text boxes.
         </li>
         <li>
-          Your answers are stored with a random ID and the time you took to
-          complete the survey. Only combined results will be published.
+          Your answers are stored with a random ID, the time you submitted and
+          the time you took. Only the researcher can open them. Only combined
+          results and anonymous quotations will be published.
         </li>
         <li>
           Answers are sent only when you press Submit. Reloading the page
           before then clears them.
         </li>
+        <li>
+          Because the answers are anonymous, they cannot be found and removed
+          after you submit.
+        </li>
+        <li>The answers will be deleted after the MSc is completed.</li>
       </ul>
+      <h3>Contact</h3>
+      <p>
+        {RESEARCHER.name}, Department of Computer Science and Engineering,
+        University of Moratuwa:{' '}
+        <a href={`mailto:${RESEARCHER.email}`}>{RESEARCHER.email}</a>
+      </p>
+      {ETHICS_NUMBER && <p>Ethics reference: {ETHICS_NUMBER}</p>}
     </div>
   )
 }

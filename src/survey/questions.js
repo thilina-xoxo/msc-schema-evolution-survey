@@ -660,6 +660,20 @@ export function hasNoRecentChange(answers) {
   return answers.q42_databases === NO_SUCH_CHANGE
 }
 
+// True when the answers to Q3 and Q4 cannot both be right, for example less than
+// 1 year in total but 6 years or more with microservices.
+export function hasMoreDistributedExperience(answers) {
+  const level = (name) =>
+    backgroundQuestions
+      .find((question) => question.name === name)
+      .options.indexOf(answers[name])
+  const total = level('q03_se_experience')
+  // Q4 starts with "None", so its levels are one higher than those of Q3.
+  const distributed = level('q04_distributed_experience') - 1
+
+  return total >= 0 && distributed > total
+}
+
 function shuffle(items) {
   const result = [...items]
 
