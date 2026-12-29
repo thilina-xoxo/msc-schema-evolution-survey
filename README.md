@@ -2,7 +2,7 @@
 
 React + Vite survey application for an MSc research study on:
 
-**Schema Evolution and Developer Productivity in Multi-Model and Polyglot Microservices**
+**Schema Evolution and Developer Productivity in Microservices: A Practitioner Survey Comparing Polyglot and Multi-Model Persistence**
 
 The survey investigates how schema evolution affects developer productivity, engineering effort, cognitive load, coordination overhead, tooling practices, and delivery planning in microservice-based systems. It compares two persistence strategies:
 
