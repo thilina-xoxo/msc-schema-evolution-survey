@@ -78,6 +78,25 @@ const ANSWER_COLUMNS = [
   'q45_management_actions',
 ];
 
+// Opening the web app URL in a browser shows whether the script can save.
+function doGet() {
+  let status;
+
+  try {
+    getSpreadsheet();
+    status = { ok: true, survey_version: SURVEY_VERSION, sheet_connected: true };
+  } catch (error) {
+    status = {
+      ok: false,
+      survey_version: SURVEY_VERSION,
+      sheet_connected: false,
+      error: String(error),
+    };
+  }
+
+  return createJsonResponse(status);
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
 
@@ -125,8 +144,26 @@ function doPost(e) {
   }
 }
 
+// The sheet ID is kept in the script property SPREADSHEET_ID, not in this
+// file, because the repository is public. A script that was created from inside
+// the Google Sheet does not need the property.
+function getSpreadsheet() {
+  const spreadsheetId = PropertiesService.getScriptProperties().getProperty(
+    'SPREADSHEET_ID'
+  );
+  const spreadsheet = spreadsheetId
+    ? SpreadsheetApp.openById(spreadsheetId.trim())
+    : SpreadsheetApp.getActiveSpreadsheet();
+
+  if (!spreadsheet) {
+    throw new Error('Script property SPREADSHEET_ID is missing');
+  }
+
+  return spreadsheet;
+}
+
 function getOrCreateResponsesSheet() {
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const spreadsheet = getSpreadsheet();
   const sheet =
     spreadsheet.getSheetByName(RESPONSES_SHEET) ||
     spreadsheet.insertSheet(RESPONSES_SHEET);
