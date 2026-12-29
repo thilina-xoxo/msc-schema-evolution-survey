@@ -17,29 +17,26 @@ function ArchitectureOverview({ setupSequence }) {
   return (
     <div className="scenario-list">
       <div className="info-box">
-        <h4>Please assume the following in every scenario</h4>
+        <h4>For every scenario, please assume that:</h4>
         <ul className="reading-list">
           <li>
-            No team can access another team’s database. Teams share data only
+            Teams cannot access each other’s databases. They share data only
             through versioned APIs and Kafka events.
           </li>
           <li>
-            There are about 5 million products, and the shop must stay online
+            There are about 5 million products, and the shop has to stay online
             during the change.
           </li>
           <li>
-            Automated build, test and deployment pipelines already exist.
+            Automated build, test and deployment pipelines are already in place.
+          </li>
+          <li>You know these databases well enough to work with them.</li>
+          <li>
+            You work as you normally would, with any AI tools you usually use.
           </li>
           <li>
-            You know the databases shown well enough to work with them.
-          </li>
-          <li>
-            You work the way you normally do, including any AI tools you
-            usually use.
-          </li>
-          <li>
-            As a reference point, adding one optional field to one table, with
-            tests and deployment, takes about 1 working day.
+            Adding one optional field to one table, with tests and deployment,
+            takes about 1 working day. Use this as a reference point.
           </li>
         </ul>
       </div>

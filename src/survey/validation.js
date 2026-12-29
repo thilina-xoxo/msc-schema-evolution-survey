@@ -57,7 +57,7 @@ function validateQuestion(question, answers) {
     hasMoreDistributedExperience(answers)
   ) {
     errors[question.name] =
-      'This is longer than your total experience in the question above. Please check both answers.'
+      'This is more than the total experience you chose in the question above. Please check both answers.'
   }
 
   if (
@@ -65,7 +65,7 @@ function validateQuestion(question, answers) {
     answers[question.name] === 'Other' &&
     !answers[question.otherName].trim()
   ) {
-    errors[question.otherName] = 'Please specify.'
+    errors[question.otherName] = 'Please type your answer.'
   }
 
   return errors

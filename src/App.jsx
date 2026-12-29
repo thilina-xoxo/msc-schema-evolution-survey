@@ -101,7 +101,7 @@ function App() {
       scrollToTop()
     } catch {
       setSubmissionError(
-        'Your answers could not be saved. They are still here: please check your connection and press Submit again.',
+        'Sorry, your answers could not be saved. They are still here, so please check your connection and press Submit again.',
       )
     } finally {
       setIsSubmitting(false)
@@ -152,8 +152,8 @@ function App() {
           <>
             <h2>Section 2: Your team’s delivery</h2>
             <p className="section-intro">
-              Please answer the first four questions for the main service or
-              product your current team works on. A best estimate is fine.
+              For the first four questions, think of the main service or product
+              your team works on now. Your best estimate is fine.
             </p>
             <QuestionList questions={deliveryQuestions} survey={survey} />
           </>
@@ -163,11 +163,11 @@ function App() {
           <>
             <h2>Section 3: The ModaVista system</h2>
             <p className="section-intro">
-              ModaVista is an imaginary online fashion shop built with
-              microservices. Six teams each own one service and its data. You
-              will see the same system in two setups. Only the CAT team
-              (product catalogue) and the PDT team (recommendations) differ
-              between them.
+              ModaVista is a made-up online fashion shop that runs on
+              microservices. It has six teams, and each team owns one service
+              and its data. You will see the same system in two setups. The only
+              difference is how the CAT team (product catalogue) and the PDT
+              team (recommendations) store their data.
             </p>
             <ArchitectureOverview setupSequence={setupSequence} />
             <QuestionList questions={architectureQuestions} survey={survey} />
@@ -195,9 +195,9 @@ function App() {
           <>
             <h2>Section 7: Real changes and planning</h2>
             <p className="section-intro">
-              First, think of the most recent schema change you worked on that
-              reached production. If you have not worked on one, choose “No
-              such change”.
+              First, think of the last schema change you worked on that reached
+              production. If you have not worked on one, choose “No such
+              change”.
             </p>
             <QuestionList questions={realChangeQuestions} survey={survey} />
             <hr className="section-divider" />
@@ -212,8 +212,8 @@ function App() {
       <main className="survey-shell">
         <div className="survey-card">
           <section className="success-panel">
-            <h2>Your answers have been saved</h2>
-            <p>Thank you for taking part. You can close this page now.</p>
+            <h2>Thank you, your answers have been saved</h2>
+            <p>I really appreciate your time. You can close this page now.</p>
           </section>
         </div>
       </main>
