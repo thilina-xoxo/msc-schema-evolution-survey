@@ -117,10 +117,12 @@ npm run lint
 
 Changes to `Code.gs` in this repository do not reach Google by themselves:
 
-1. Open the Google Sheet, then **Extensions > Apps Script**.
-2. Replace the script with the contents of `google-apps-script/Code.gs` and save.
-3. Choose **Deploy > Manage deployments**, edit the current deployment, select **New version**, and deploy. This keeps the same URL.
-4. Check that it runs as you and that **Who has access** is **Anyone**. Otherwise submissions fail.
+1. Open the Apps Script project.
+2. If the project was not created from inside the Google Sheet, open **Project Settings > Script properties** and add `SPREADSHEET_ID` with the ID from the sheet's address. Do not commit this ID: the repository is public.
+3. Replace the script with the contents of `google-apps-script/Code.gs` and save.
+4. Choose **Deploy > Manage deployments**, edit the current deployment, select **New version**, and deploy. This keeps the same URL.
+5. Check that it runs as you and that **Who has access** is **Anyone**. Otherwise submissions fail.
+6. Open the web app URL in a browser. It must show `"sheet_connected":true`.
 
 Update the script and the website together. Each version of the website works only with the matching version of the script.
 
